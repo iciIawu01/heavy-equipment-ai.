@@ -17,11 +17,11 @@ jobs:
 
       - name: Extract source
         run: |
-          unzip heavy_equipment_ai_phone_build.zip
+          unzip -o heavy_equipment_ai_phone_build.zip
           cp -r heavy_equipment_ai/. .
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -43,10 +43,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease -x lintVitalAnalyzeRelease
 
-      -       - name: Upload APK
+      - name: Find APK
+        run: |
+          echo "Mencari file APK..."
+          find . -type f -name "*.apk"
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: heavy-equipment-ai-apk
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
